@@ -8,7 +8,7 @@ type Tab = "enquiries" | "bookings" | "plots" | "gallery";
 type GalleryPhoto = { id: number; url: string; label: string; cat: string; type: string };
 
 export default function AdminDashboard() {
-  const [session, setSession] = useState<{ access_token: string } | null>(null);
+  const [session, setSession] = useState<{ access_token: string; refresh_token: string } | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");

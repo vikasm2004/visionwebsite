@@ -1,22 +1,47 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import Image from "next/image";
-import { X, ZoomIn, Play } from "lucide-react";
+import { X, ZoomIn, Play, ImageOff } from "lucide-react";
 
 type GalleryItem = { id: number; url: string; label: string; cat: string; type?: string };
+
+function isVideo(item: GalleryItem) {
+  return item.type === "video" || /\.(mp4|mov|webm|avi)$/i.test(item.url);
+}
+
+function GalleryImage({ src, alt }: { src: string; alt: string }) {
+  const [err, setErr] = useState(false);
+  if (err) return (
+    <div className="w-full aspect-[4/3] bg-burgundy/5 flex flex-col items-center justify-center gap-2">
+      <ImageOff size={28} className="text-burgundy/20" />
+      <span className="text-xs text-charcoal/30">Image unavailable</span>
+    </div>
+  );
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      loading="lazy"
+      onError={() => setErr(true)}
+    />
+  );
+}
 
 export default function Gallery() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [cat, setCat] = useState("all");
   const [items, setItems] = useState<GalleryItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [lightbox, setLightbox] = useState<GalleryItem | null>(null);
 
   useEffect(() => {
     fetch("/api/gallery")
       .then((r) => r.json())
       .then((data) => { if (Array.isArray(data)) setItems(data); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const cats = ["all", ...Array.from(new Set(items.map((i) => i.cat)))];
@@ -69,45 +94,45 @@ export default function Gallery() {
         </div>
 
         {/* Masonry grid */}
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="break-inside-avoid rounded-xl overflow-hidden bg-burgundy/5 animate-pulse aspect-[4/3]" />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <p className="text-center text-charcoal/40 py-16">No media uploaded yet.</p>
         ) : (
-        <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
-          {filtered.map((item) => (
-            <div
-              key={item.id}
-              className="gal-item opacity-0 break-inside-avoid relative group cursor-pointer rounded-xl overflow-hidden"
-              onClick={() => setLightbox(item)}
-            >
-              {item.type === "video" ? (
-                <video
-                  src={item.url}
-                  className="w-full aspect-video object-cover"
-                  muted
-                  playsInline
-                  preload="metadata"
-                />
-              ) : (
-                <Image
-                  src={item.url}
-                  alt={item.label}
-                  width={800}
-                  height={600}
-                  className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              )}
-              <div className="absolute inset-0 bg-burgundy-dark/0 group-hover:bg-burgundy-dark/50 transition-all duration-300 flex items-center justify-center">
-                {item.type === "video"
-                  ? <Play size={36} className="text-ivory opacity-0 group-hover:opacity-100 transition-opacity duration-300 fill-ivory" />
-                  : <ZoomIn size={28} className="text-ivory opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                }
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
+            {filtered.map((item) => (
+              <div
+                key={item.id}
+                className="gal-item opacity-0 break-inside-avoid relative group cursor-pointer rounded-xl overflow-hidden shadow-sm"
+                onClick={() => setLightbox(item)}
+              >
+                {isVideo(item) ? (
+                  <video
+                    src={item.url}
+                    className="w-full aspect-video object-cover"
+                    muted
+                    playsInline
+                    preload="metadata"
+                  />
+                ) : (
+                  <GalleryImage src={item.url} alt={item.label} />
+                )}
+                <div className="absolute inset-0 bg-burgundy-dark/0 group-hover:bg-burgundy-dark/50 transition-all duration-300 flex items-center justify-center">
+                  {isVideo(item)
+                    ? <Play size={36} className="text-ivory opacity-0 group-hover:opacity-100 transition-opacity duration-300 fill-ivory" />
+                    : <ZoomIn size={28} className="text-ivory opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  }
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 p-3 bg-linear-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <p className="text-ivory text-xs">{item.label}</p>
+                </div>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 p-3 bg-linear-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <p className="text-ivory text-xs">{item.label}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
         )}
       </div>
 
@@ -120,7 +145,7 @@ export default function Gallery() {
           <button className="absolute top-4 right-4 text-ivory/60 hover:text-ivory" onClick={() => setLightbox(null)}>
             <X size={28} />
           </button>
-          {lightbox.type === "video" ? (
+          {lightbox.type === "video" || isVideo(lightbox) ? (
             <video
               src={lightbox.url}
               className="max-w-full max-h-[85vh] rounded-xl"
@@ -129,11 +154,10 @@ export default function Gallery() {
               onClick={(e) => e.stopPropagation()}
             />
           ) : (
-            <Image
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
               src={lightbox.url}
               alt={lightbox.label}
-              width={1200}
-              height={900}
               className="max-w-full max-h-[85vh] rounded-xl object-contain"
               onClick={(e) => e.stopPropagation()}
             />

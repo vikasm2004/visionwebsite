@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/supabase";
 
-export const config = { api: { bodyParser: false, responseLimit: false } };
 export const maxDuration = 60;
 
 async function getUser(req: NextRequest) {
