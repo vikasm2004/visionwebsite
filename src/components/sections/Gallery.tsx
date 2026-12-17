@@ -12,7 +12,7 @@ function isVideo(item: GalleryItem) {
 function GalleryImage({ src, alt }: { src: string; alt: string }) {
   const [err, setErr] = useState(false);
   if (err) return (
-    <div className="w-full aspect-[4/3] bg-burgundy/5 flex flex-col items-center justify-center gap-2">
+    <div className="w-full aspect-4/3 bg-burgundy/5 flex flex-col items-center justify-center gap-2">
       <ImageOff size={28} className="text-burgundy/20" />
       <span className="text-xs text-charcoal/30">Image unavailable</span>
     </div>
@@ -97,7 +97,7 @@ export default function Gallery() {
         {loading ? (
           <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="break-inside-avoid rounded-xl overflow-hidden bg-burgundy/5 animate-pulse aspect-[4/3]" />
+              <div key={i} className="break-inside-avoid rounded-xl overflow-hidden bg-burgundy/5 animate-pulse aspect-4/3" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
