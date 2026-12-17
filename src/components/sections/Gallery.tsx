@@ -1,32 +1,21 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { X, ZoomIn } from "lucide-react";
+import Image from "next/image";
+import { X, ZoomIn, Play } from "lucide-react";
 
-gsap.registerPlugin(ScrollTrigger);
-
-type GalleryItem = { id: number; url: string; label: string; cat: string };
-
-const FALLBACK = [
-  { id: 1, url: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80", label: "Project Overview", cat: "overview" },
-  { id: 2, url: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80", label: "Entrance Gateway", cat: "entrance" },
-  { id: 3, url: "https://images.unsplash.com/photo-1448630360428-65456885c650?w=800&q=80", label: "Surroundings", cat: "surroundings" },
-  { id: 4, url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80", label: "Green Landscape", cat: "surroundings" },
-  { id: 5, url: "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80", label: "Infrastructure", cat: "infrastructure" },
-  { id: 6, url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80", label: "Location Connectivity", cat: "location" },
-];
+type GalleryItem = { id: number; url: string; label: string; cat: string; type?: string };
 
 export default function Gallery() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [cat, setCat] = useState("all");
-  const [items, setItems] = useState<GalleryItem[]>(FALLBACK);
+  const [items, setItems] = useState<GalleryItem[]>([]);
   const [lightbox, setLightbox] = useState<GalleryItem | null>(null);
 
   useEffect(() => {
     fetch("/api/gallery")
       .then((r) => r.json())
-      .then((data) => { if (Array.isArray(data) && data.length) setItems(data); })
+      .then((data) => { if (Array.isArray(data)) setItems(data); })
       .catch(() => {});
   }, []);
 
@@ -37,15 +26,12 @@ export default function Gallery() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".gal-item",
-        { opacity: 0, scale: 0.95 },
-        {
-          opacity: 1, scale: 1, duration: 0.6, stagger: 0.08, ease: "power3.out",
-          scrollTrigger: { trigger: sectionRef.current, start: "top 70%" },
-        }
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.07, ease: "power3.out" }
       );
     }, sectionRef);
     return () => ctx.revert();
-  }, [cat]);
+  }, [items, cat]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setLightbox(null); };
@@ -83,6 +69,9 @@ export default function Gallery() {
         </div>
 
         {/* Masonry grid */}
+        {filtered.length === 0 ? (
+          <p className="text-center text-charcoal/40 py-16">No media uploaded yet.</p>
+        ) : (
         <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
           {filtered.map((item) => (
             <div
@@ -90,21 +79,36 @@ export default function Gallery() {
               className="gal-item opacity-0 break-inside-avoid relative group cursor-pointer rounded-xl overflow-hidden"
               onClick={() => setLightbox(item)}
             >
-              <img
-                src={item.url}
-                alt={item.label}
-                className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                loading="lazy"
-              />
+              {item.type === "video" ? (
+                <video
+                  src={item.url}
+                  className="w-full aspect-video object-cover"
+                  muted
+                  playsInline
+                  preload="metadata"
+                />
+              ) : (
+                <Image
+                  src={item.url}
+                  alt={item.label}
+                  width={800}
+                  height={600}
+                  className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
               <div className="absolute inset-0 bg-burgundy-dark/0 group-hover:bg-burgundy-dark/50 transition-all duration-300 flex items-center justify-center">
-                <ZoomIn size={28} className="text-ivory opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                {item.type === "video"
+                  ? <Play size={36} className="text-ivory opacity-0 group-hover:opacity-100 transition-opacity duration-300 fill-ivory" />
+                  : <ZoomIn size={28} className="text-ivory opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                }
               </div>
-              <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div className="absolute bottom-0 left-0 right-0 p-3 bg-linear-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <p className="text-ivory text-xs">{item.label}</p>
               </div>
             </div>
           ))}
         </div>
+        )}
       </div>
 
       {/* Lightbox */}
@@ -116,12 +120,24 @@ export default function Gallery() {
           <button className="absolute top-4 right-4 text-ivory/60 hover:text-ivory" onClick={() => setLightbox(null)}>
             <X size={28} />
           </button>
-          <img
-            src={lightbox.url}
-            alt={lightbox.label}
-            className="max-w-full max-h-[85vh] rounded-xl object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
+          {lightbox.type === "video" ? (
+            <video
+              src={lightbox.url}
+              className="max-w-full max-h-[85vh] rounded-xl"
+              controls
+              autoPlay
+              onClick={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <Image
+              src={lightbox.url}
+              alt={lightbox.label}
+              width={1200}
+              height={900}
+              className="max-w-full max-h-[85vh] rounded-xl object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          )}
           <p className="absolute bottom-6 text-ivory/60 text-sm">{lightbox.label}</p>
         </div>
       )}

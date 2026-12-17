@@ -5,7 +5,7 @@ import { LogOut, Download, RefreshCw, Upload, Trash2, ImagePlus } from "lucide-r
 
 type Tab = "enquiries" | "bookings" | "plots" | "gallery";
 
-type GalleryPhoto = { id: number; url: string; label: string; cat: string };
+type GalleryPhoto = { id: number; url: string; label: string; cat: string; type: string };
 
 export default function AdminDashboard() {
   const [session, setSession] = useState<{ access_token: string } | null>(null);
@@ -20,6 +20,7 @@ export default function AdminDashboard() {
   const [uploading, setUploading] = useState(false);
   const [uploadLabel, setUploadLabel] = useState("");
   const [uploadCat, setUploadCat] = useState("general");
+  const [uploadType, setUploadType] = useState("photo");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
 
@@ -93,16 +94,31 @@ export default function AdminDashboard() {
 
   const uploadPhoto = async (files: FileList) => {
     if (!session || !files.length) return;
-    setUploading(true);
+    const maxMB = uploadType === "video" ? 50 : 10;
     for (const file of Array.from(files)) {
-      const form = new FormData();
-      form.append("file", file);
-      form.append("label", uploadLabel || file.name.replace(/\.[^.]+$/, ""));
-      form.append("cat", uploadCat);
+      if (file.size > maxMB * 1024 * 1024) {
+        alert(`"${file.name}" exceeds ${maxMB}MB limit. Please compress the video before uploading.`);
+        return;
+      }
+    }
+    setUploading(true);
+    const { createClient } = await import("@supabase/supabase-js");
+    const sb = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      { auth: { persistSession: false } }
+    );
+    await sb.auth.setSession(session);
+    for (const file of Array.from(files)) {
+      const ext = file.name.split(".").pop();
+      const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: upErr } = await sb.storage.from("gallery").upload(filename, file, { contentType: file.type, upsert: false });
+      if (upErr) { alert(`Upload failed: ${upErr.message}`); continue; }
+      const { data: { publicUrl } } = sb.storage.from("gallery").getPublicUrl(filename);
       await fetch("/api/gallery", {
         method: "POST",
-        headers: { Authorization: `Bearer ${session.access_token}` },
-        body: form,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ url: publicUrl, label: uploadLabel || file.name.replace(/\.[^.]+$/, ""), cat: uploadCat, type: uploadType }),
       });
     }
     setUploading(false);
@@ -309,6 +325,21 @@ export default function AdminDashboard() {
 
             {tab === "gallery" && (
               <div className="p-6">
+                {/* Type toggle */}
+                <div className="flex gap-2 mb-4">
+                  {["photo", "video"].map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setUploadType(t)}
+                      className={`px-4 py-1.5 rounded-full text-xs font-medium capitalize border transition-colors ${
+                        uploadType === t ? "bg-burgundy text-ivory border-burgundy" : "border-gold/30 text-charcoal/60 hover:border-burgundy/50"
+                      }`}
+                    >
+                      {t === "photo" ? "📷 Photo" : "🎥 Video"}
+                    </button>
+                  ))}
+                </div>
+
                 {/* Upload area */}
                 <div
                   className="border-2 border-dashed border-gold/30 rounded-xl p-8 text-center mb-6 hover:border-gold/60 transition-colors cursor-pointer"
@@ -317,12 +348,17 @@ export default function AdminDashboard() {
                   onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files.length) uploadPhoto(e.dataTransfer.files); }}
                 >
                   <ImagePlus size={32} className="mx-auto text-gold/50 mb-2" />
-                  <p className="text-sm text-charcoal/60">Drag & drop photos here or <span className="text-burgundy font-medium">click to browse</span></p>
-                  <p className="text-xs text-charcoal/40 mt-1">JPG, PNG, WEBP supported</p>
+                  <p className="text-sm text-charcoal/60">
+                    Drag & drop {uploadType === "video" ? "videos" : "photos"} here or{" "}
+                    <span className="text-burgundy font-medium">click to browse</span>
+                  </p>
+                  <p className="text-xs text-charcoal/40 mt-1">
+                    {uploadType === "video" ? "MP4, MOV, WEBM · max 50MB" : "JPG, PNG, WEBP · max 10MB"}
+                  </p>
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/*"
+                    accept={uploadType === "video" ? "video/*" : "image/*"}
                     multiple
                     className="hidden"
                     onChange={(e) => { if (e.target.files) uploadPhoto(e.target.files); }}
@@ -334,7 +370,7 @@ export default function AdminDashboard() {
                   <input
                     value={uploadLabel}
                     onChange={(e) => setUploadLabel(e.target.value)}
-                    placeholder="Photo label (optional)"
+                    placeholder={`${uploadType === "video" ? "Video" : "Photo"} label (optional)`}
                     className="flex-1 border border-gold/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gold"
                   />
                   <select
@@ -355,25 +391,29 @@ export default function AdminDashboard() {
                   </button>
                 </div>
 
-                {/* Photo grid */}
+                {/* Media grid */}
                 {gallery.length === 0 ? (
-                  <p className="text-center text-charcoal/40 py-8">No photos uploaded yet</p>
+                  <p className="text-center text-charcoal/40 py-8">No media uploaded yet</p>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {gallery.map((photo) => (
-                      <div key={photo.id} className="relative group rounded-xl overflow-hidden border border-gold/15">
-                        <img src={photo.url} alt={photo.label} className="w-full h-40 object-cover" />
+                    {gallery.map((item) => (
+                      <div key={item.id} className="relative group rounded-xl overflow-hidden border border-gold/15">
+                        {item.type === "video" ? (
+                          <video src={item.url} className="w-full aspect-video object-cover" muted preload="metadata" />
+                        ) : (
+                          <img src={item.url} alt={item.label} className="w-full h-40 object-cover" />
+                        )}
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-200 flex items-center justify-center">
                           <button
-                            onClick={() => deletePhoto(photo.id)}
+                            onClick={() => deletePhoto(item.id)}
                             className="opacity-0 group-hover:opacity-100 bg-red-600 text-white p-2 rounded-full transition-opacity"
                           >
                             <Trash2 size={16} />
                           </button>
                         </div>
                         <div className="p-2 bg-white">
-                          <p className="text-xs font-medium text-charcoal truncate">{photo.label || "—"}</p>
-                          <p className="text-xs text-charcoal/40">{photo.cat}</p>
+                          <p className="text-xs font-medium text-charcoal truncate">{item.label || "—"}</p>
+                          <p className="text-xs text-charcoal/40">{item.type} · {item.cat}</p>
                         </div>
                       </div>
                     ))}

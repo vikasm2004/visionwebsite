@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/supabase";
 
+export const config = { api: { bodyParser: false, responseLimit: false } };
+export const maxDuration = 60;
+
 async function getUser(req: NextRequest) {
   const token = req.headers.get("authorization")?.replace("Bearer ", "") ?? "";
   if (!token) return null;
@@ -13,36 +16,22 @@ export async function GET() {
   const { data, error } = await db
     .from("gallery_photos")
     .select("*")
-    .order("position", { ascending: true });
+    .order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json(data);
 }
 
-// POST — upload photo (multipart/form-data)
+// POST — save metadata (file already uploaded to storage from browser)
 export async function POST(req: NextRequest) {
   const user = await getUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const form = await req.formData();
-  const file = form.get("file") as File | null;
-  const label = (form.get("label") as string) || "";
-  const cat = (form.get("cat") as string) || "general";
-
-  if (!file) return NextResponse.json({ error: "No file" }, { status: 400 });
-
-  const ext = file.name.split(".").pop();
-  const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-
-  const { error: uploadErr } = await db.storage
-    .from("gallery")
-    .upload(filename, file, { contentType: file.type, upsert: false });
-  if (uploadErr) return NextResponse.json({ error: uploadErr.message }, { status: 500 });
-
-  const { data: { publicUrl } } = db.storage.from("gallery").getPublicUrl(filename);
+  const { url, label, cat, type } = await req.json();
+  if (!url) return NextResponse.json({ error: "No url" }, { status: 400 });
 
   const { data, error } = await db
     .from("gallery_photos")
-    .insert({ url: publicUrl, label, cat })
+    .insert({ url, label: label || "", cat: cat || "general", type: type || "photo" })
     .select()
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
