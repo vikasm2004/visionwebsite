@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 
 const contacts = [
   { name: "R. Manjunath", phone: "+91 81472 98603", tel: "+918147298603" },
-  { name: "B.C.M. Swamy", phone: "+91 77606 70504", tel: "+917760670504" },
+  { name: "B.C.M. Swamy", phone: "+91 81472 98603", tel: "+918147298603" },
   { name: "Vinay M", phone: "+91 81472 98603", tel: "+918147298603" },
-  { name: "Office", phone: "0821-2332851", tel: "08212332851" },
+  { name: "Office", phone: "+91 81472 98603", tel: "+918147298603" },
 ];
 
 export default function ContactPage() {

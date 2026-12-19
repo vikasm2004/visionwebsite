@@ -83,23 +83,23 @@ export default function Footer() {
                 <MapPin size={12} className="text-gold mt-0.5 shrink-0" />
                 <span>#22/21, Opp. Sara Farm, Shakthi Ganapathi Temple Road, Kanakadasanagar, Mysuru – 570022</span>
               </div>
-              <a href="tel:+91918147298603" className="flex items-center gap-2 hover:text-gold transition-colors">
+              <a href="tel:+918147298603" className="flex items-center gap-2 hover:text-gold transition-colors">
                 <Phone size={12} className="text-gold" /> R. Manjunath: +91 81472 98603
               </a>
-              <a href="tel:+917760670504" className="flex items-center gap-2 hover:text-gold transition-colors">
-                <Phone size={12} className="text-gold" /> B.C.M. Swamy: +91 77606 70504
+              <a href="tel:+918147298603" className="flex items-center gap-2 hover:text-gold transition-colors">
+                <Phone size={12} className="text-gold" /> B.C.M. Swamy: +91 81472 98603
               </a>
               <a href="tel:+918147298603" className="flex items-center gap-2 hover:text-gold transition-colors">
                 <Phone size={12} className="text-gold" /> Vinay M: +91 81472 98603
               </a>
-              <a href="tel:08212332851" className="flex items-center gap-2 hover:text-gold transition-colors">
-                <Phone size={12} className="text-gold" /> Office: 0821-2332851
+              <a href="tel:+918147298603" className="flex items-center gap-2 hover:text-gold transition-colors">
+                <Phone size={12} className="text-gold" /> Office: +91 81472 98603
               </a>
               <a href="mailto:rmanjunath333@gmail.com" className="flex items-center gap-2 hover:text-gold transition-colors">
                 <Mail size={12} className="text-gold" /> rmanjunath333@gmail.com
               </a>
               <a
-                href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91918147298603"}`}
+                href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918147298603"}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 hover:text-gold transition-colors"
