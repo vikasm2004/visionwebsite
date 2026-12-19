@@ -64,7 +64,25 @@ export default function AdminDashboard() {
     setLoading(false);
   };
 
-  useEffect(() => { if (session) fetchData(tab); }, [session, tab]);
+  useEffect(() => {
+    if (!session) return;
+    const load = async () => {
+      setLoading(true);
+      if (tab === "gallery") {
+        const res = await fetch("/api/gallery");
+        const data = await res.json();
+        setGallery(Array.isArray(data) ? data : []);
+      } else {
+        const res = await fetch(`/api/admin?resource=${tab}`, { headers: { Authorization: `Bearer ${session.access_token}` } });
+        const data = await res.json();
+        if (tab === "enquiries") setEnquiries(Array.isArray(data) ? data : []);
+        else if (tab === "bookings") setBookings(Array.isArray(data) ? data : []);
+        else setPlots(Array.isArray(data) ? data : []);
+      }
+      setLoading(false);
+    };
+    load();
+  }, [session, tab]);
 
   const updatePlotStatus = async (id: string, status: Plot["status"]) => {
     if (!session) return;
@@ -223,7 +241,7 @@ export default function AdminDashboard() {
                           <td className="px-4 py-3 text-sm">{e.mobile}</td>
                           <td className="px-4 py-3 text-xs">{e.email ?? "—"}</td>
                           <td className="px-4 py-3 text-xs">{e.plot_number ?? "—"}</td>
-                          <td className="px-4 py-3 text-xs max-w-[150px] truncate">{e.message ?? "—"}</td>
+                          <td className="px-4 py-3 text-xs max-w-37.5 truncate">{e.message ?? "—"}</td>
                           <td className="px-4 py-3">
                             <span className={`text-xs px-2 py-0.5 rounded-full ${e.status === "new" ? "bg-green-100 text-green-700" : e.status === "contacted" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"}`}>{e.status}</span>
                           </td>
