@@ -4,7 +4,6 @@ import type { Enquiry, BookingRequest, Plot } from "@/types";
 import { LogOut, Download, RefreshCw, Upload, Trash2, ImagePlus } from "lucide-react";
 
 type Tab = "enquiries" | "bookings" | "plots" | "gallery";
-
 type GalleryPhoto = { id: number; url: string; label: string; cat: string; type: string };
 
 export default function AdminDashboard() {
@@ -26,13 +25,8 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     import("@supabase/supabase-js").then(({ createClient }) => {
-      const sb = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-      );
-      sb.auth.getSession().then(({ data }) => {
-        if (data.session) setSession(data.session);
-      });
+      const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+      sb.auth.getSession().then(({ data }) => { if (data.session) setSession(data.session); });
     });
   }, []);
 
@@ -40,10 +34,7 @@ export default function AdminDashboard() {
     e.preventDefault();
     setLoginError("");
     const { createClient } = await import("@supabase/supabase-js");
-    const sb = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) { setLoginError(error.message); return; }
     setSession(data.session);
@@ -51,10 +42,7 @@ export default function AdminDashboard() {
 
   const logout = async () => {
     const { createClient } = await import("@supabase/supabase-js");
-    const sb = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
     await sb.auth.signOut();
     setSession(null);
   };
@@ -67,9 +55,7 @@ export default function AdminDashboard() {
       const data = await res.json();
       setGallery(Array.isArray(data) ? data : []);
     } else {
-      const res = await fetch(`/api/admin?resource=${t === "bookings" ? "bookings" : t}`, {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
+      const res = await fetch(`/api/admin?resource=${t}`, { headers: { Authorization: `Bearer ${session.access_token}` } });
       const data = await res.json();
       if (t === "enquiries") setEnquiries(Array.isArray(data) ? data : []);
       else if (t === "bookings") setBookings(Array.isArray(data) ? data : []);
@@ -78,9 +64,7 @@ export default function AdminDashboard() {
     setLoading(false);
   };
 
-  useEffect(() => {
-    if (session) fetchData(tab);
-  }, [session, tab]);
+  useEffect(() => { if (session) fetchData(tab); }, [session, tab]);
 
   const updatePlotStatus = async (id: string, status: Plot["status"]) => {
     if (!session) return;
@@ -96,18 +80,11 @@ export default function AdminDashboard() {
     if (!session || !files.length) return;
     const maxMB = uploadType === "video" ? 50 : 10;
     for (const file of Array.from(files)) {
-      if (file.size > maxMB * 1024 * 1024) {
-        alert(`"${file.name}" exceeds ${maxMB}MB limit. Please compress the video before uploading.`);
-        return;
-      }
+      if (file.size > maxMB * 1024 * 1024) { alert(`"${file.name}" exceeds ${maxMB}MB limit.`); return; }
     }
     setUploading(true);
     const { createClient } = await import("@supabase/supabase-js");
-    const sb = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { auth: { persistSession: false } }
-    );
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
     await sb.auth.setSession(session);
     for (const file of Array.from(files)) {
       const ext = file.name.split(".").pop();
@@ -127,7 +104,7 @@ export default function AdminDashboard() {
   };
 
   const deletePhoto = async (id: number) => {
-    if (!session || !confirm("Delete this photo?")) return;
+    if (!session || !confirm("Delete this item?")) return;
     await fetch("/api/gallery", {
       method: "DELETE",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
@@ -166,8 +143,7 @@ export default function AdminDashboard() {
               placeholder="Password" required
               className="w-full border border-gold/20 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-gold" />
             {loginError && <p className="text-red-500 text-xs">{loginError}</p>}
-            <button type="submit"
-              className="w-full bg-burgundy text-ivory py-3 rounded-lg text-sm font-semibold hover:bg-burgundy-dark transition-colors">
+            <button type="submit" className="w-full bg-burgundy text-ivory py-3 rounded-lg text-sm font-semibold hover:bg-burgundy-dark transition-colors">
               Sign In
             </button>
           </form>
@@ -181,24 +157,24 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-ivory">
       {/* Header */}
-      <div className="bg-burgundy-dark text-ivory px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full border border-gold/60 flex items-center justify-center">
+      <div className="bg-burgundy-dark text-ivory px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full border border-gold/60 flex items-center justify-center shrink-0">
             <span className="font-playfair text-gold text-xs font-bold">VV</span>
           </div>
           <span className="font-playfair text-sm">Vision Ventures Admin</span>
         </div>
         <button onClick={logout} className="flex items-center gap-1.5 text-ivory/60 hover:text-ivory text-xs transition-colors">
-          <LogOut size={14} /> Sign Out
+          <LogOut size={14} /> <span className="hidden sm:inline">Sign Out</span>
         </button>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
+        {/* Tabs — horizontally scrollable on mobile */}
+        <div className="flex gap-2 mb-4 overflow-x-auto pb-1 scrollbar-hide">
           {tabs.map((t) => (
             <button key={t} onClick={() => setTab(t)}
-              className={`px-5 py-2 rounded-lg text-sm font-medium capitalize transition-colors ${
+              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
                 tab === t ? "bg-burgundy text-ivory" : "bg-white text-charcoal/60 hover:bg-gold/10 border border-gold/20"
               }`}>
               {t}
@@ -219,7 +195,7 @@ export default function AdminDashboard() {
                 `${tab}-${Date.now()}.csv`
               )}
               className="flex items-center gap-1.5 text-xs border border-gold/20 px-3 py-2 rounded hover:bg-gold/10 transition-colors">
-              <Download size={12} /> Export CSV
+              <Download size={12} /> <span className="hidden sm:inline">Export CSV</span>
             </button>
           )}
         </div>
@@ -228,113 +204,165 @@ export default function AdminDashboard() {
           <div className="text-center py-12 text-charcoal/40">Loading...</div>
         ) : (
           <div className="bg-white rounded-xl border border-gold/15 overflow-hidden shadow-sm">
+
+            {/* ENQUIRIES */}
             {tab === "enquiries" && (
-              <table className="w-full text-sm">
-                <thead className="bg-burgundy/5 border-b border-gold/15">
-                  <tr>{["Name","Mobile","Email","Plot","Message","Status","Date"].map((h) => (
-                    <th key={h} className="text-left px-4 py-3 text-xs text-charcoal/60 font-medium">{h}</th>
-                  ))}</tr>
-                </thead>
-                <tbody>
+              <>
+                {/* Desktop table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="bg-burgundy/5 border-b border-gold/15">
+                      <tr>{["Name","Mobile","Email","Plot","Message","Status","Date"].map((h) => (
+                        <th key={h} className="text-left px-4 py-3 text-xs text-charcoal/60 font-medium">{h}</th>
+                      ))}</tr>
+                    </thead>
+                    <tbody>
+                      {enquiries.map((e) => (
+                        <tr key={e.id} className="border-b border-gold/10 hover:bg-gold/5">
+                          <td className="px-4 py-3 text-sm">{e.name}</td>
+                          <td className="px-4 py-3 text-sm">{e.mobile}</td>
+                          <td className="px-4 py-3 text-xs">{e.email ?? "—"}</td>
+                          <td className="px-4 py-3 text-xs">{e.plot_number ?? "—"}</td>
+                          <td className="px-4 py-3 text-xs max-w-[150px] truncate">{e.message ?? "—"}</td>
+                          <td className="px-4 py-3">
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${e.status === "new" ? "bg-green-100 text-green-700" : e.status === "contacted" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"}`}>{e.status}</span>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-charcoal/50">{new Date(e.created_at).toLocaleDateString("en-IN")}</td>
+                        </tr>
+                      ))}
+                      {!enquiries.length && <tr><td colSpan={7} className="text-center py-8 text-charcoal/40">No enquiries yet</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+                {/* Mobile cards */}
+                <div className="md:hidden divide-y divide-gold/10">
+                  {!enquiries.length && <p className="text-center py-8 text-charcoal/40 text-sm">No enquiries yet</p>}
                   {enquiries.map((e) => (
-                    <tr key={e.id} className="border-b border-gold/10 hover:bg-gold/5">
-                      <td className="px-4 py-3">{e.name}</td>
-                      <td className="px-4 py-3">{e.mobile}</td>
-                      <td className="px-4 py-3 text-xs">{e.email ?? "—"}</td>
-                      <td className="px-4 py-3 text-xs">{e.plot_number ?? "—"}</td>
-                      <td className="px-4 py-3 text-xs max-w-[150px] truncate">{e.message ?? "—"}</td>
-                      <td className="px-4 py-3">
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${
-                          e.status === "new" ? "bg-green-100 text-green-700" :
-                          e.status === "contacted" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"
-                        }`}>{e.status}</span>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-charcoal/50">{new Date(e.created_at).toLocaleDateString("en-IN")}</td>
-                    </tr>
+                    <div key={e.id} className="p-4 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium text-sm text-charcoal">{e.name}</p>
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${e.status === "new" ? "bg-green-100 text-green-700" : e.status === "contacted" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"}`}>{e.status}</span>
+                      </div>
+                      <p className="text-xs text-charcoal/60">{e.mobile} {e.email ? `· ${e.email}` : ""}</p>
+                      {e.plot_number && <p className="text-xs text-charcoal/50">Plot: {e.plot_number}</p>}
+                      {e.message && <p className="text-xs text-charcoal/50 line-clamp-2">{e.message}</p>}
+                      <p className="text-xs text-charcoal/40">{new Date(e.created_at).toLocaleDateString("en-IN")}</p>
+                    </div>
                   ))}
-                  {!enquiries.length && <tr><td colSpan={7} className="text-center py-8 text-charcoal/40">No enquiries yet</td></tr>}
-                </tbody>
-              </table>
+                </div>
+              </>
             )}
 
+            {/* BOOKINGS */}
             {tab === "bookings" && (
-              <table className="w-full text-sm">
-                <thead className="bg-burgundy/5 border-b border-gold/15">
-                  <tr>{["Name","Mobile","Visit Date","Time","Plot","Status","Submitted"].map((h) => (
-                    <th key={h} className="text-left px-4 py-3 text-xs text-charcoal/60 font-medium">{h}</th>
-                  ))}</tr>
-                </thead>
-                <tbody>
+              <>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="bg-burgundy/5 border-b border-gold/15">
+                      <tr>{["Name","Mobile","Visit Date","Time","Plot","Status","Submitted"].map((h) => (
+                        <th key={h} className="text-left px-4 py-3 text-xs text-charcoal/60 font-medium">{h}</th>
+                      ))}</tr>
+                    </thead>
+                    <tbody>
+                      {bookings.map((b) => (
+                        <tr key={b.id} className="border-b border-gold/10 hover:bg-gold/5">
+                          <td className="px-4 py-3 text-sm">{b.name}</td>
+                          <td className="px-4 py-3 text-sm">{b.mobile}</td>
+                          <td className="px-4 py-3 text-xs">{b.visit_date}</td>
+                          <td className="px-4 py-3 text-xs">{b.visit_time}</td>
+                          <td className="px-4 py-3 text-xs">{b.plot_number ?? "—"}</td>
+                          <td className="px-4 py-3">
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${b.status === "pending" ? "bg-yellow-100 text-yellow-700" : b.status === "confirmed" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{b.status}</span>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-charcoal/50">{new Date(b.created_at).toLocaleDateString("en-IN")}</td>
+                        </tr>
+                      ))}
+                      {!bookings.length && <tr><td colSpan={7} className="text-center py-8 text-charcoal/40">No bookings yet</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="md:hidden divide-y divide-gold/10">
+                  {!bookings.length && <p className="text-center py-8 text-charcoal/40 text-sm">No bookings yet</p>}
                   {bookings.map((b) => (
-                    <tr key={b.id} className="border-b border-gold/10 hover:bg-gold/5">
-                      <td className="px-4 py-3">{b.name}</td>
-                      <td className="px-4 py-3">{b.mobile}</td>
-                      <td className="px-4 py-3 text-xs">{b.visit_date}</td>
-                      <td className="px-4 py-3 text-xs">{b.visit_time}</td>
-                      <td className="px-4 py-3 text-xs">{b.plot_number ?? "—"}</td>
-                      <td className="px-4 py-3">
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${
-                          b.status === "pending" ? "bg-yellow-100 text-yellow-700" :
-                          b.status === "confirmed" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-                        }`}>{b.status}</span>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-charcoal/50">{new Date(b.created_at).toLocaleDateString("en-IN")}</td>
-                    </tr>
+                    <div key={b.id} className="p-4 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium text-sm text-charcoal">{b.name}</p>
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${b.status === "pending" ? "bg-yellow-100 text-yellow-700" : b.status === "confirmed" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{b.status}</span>
+                      </div>
+                      <p className="text-xs text-charcoal/60">{b.mobile}</p>
+                      <p className="text-xs text-charcoal/60">Visit: {b.visit_date} at {b.visit_time}</p>
+                      {b.plot_number && <p className="text-xs text-charcoal/50">Plot: {b.plot_number}</p>}
+                      <p className="text-xs text-charcoal/40">{new Date(b.created_at).toLocaleDateString("en-IN")}</p>
+                    </div>
                   ))}
-                  {!bookings.length && <tr><td colSpan={7} className="text-center py-8 text-charcoal/40">No bookings yet</td></tr>}
-                </tbody>
-              </table>
+                </div>
+              </>
             )}
 
+            {/* PLOTS */}
             {tab === "plots" && (
-              <table className="w-full text-sm">
-                <thead className="bg-burgundy/5 border-b border-gold/15">
-                  <tr>{["Plot","Dimensions","Area (sqft)","Status","Action"].map((h) => (
-                    <th key={h} className="text-left px-4 py-3 text-xs text-charcoal/60 font-medium">{h}</th>
-                  ))}</tr>
-                </thead>
-                <tbody>
+              <>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="bg-burgundy/5 border-b border-gold/15">
+                      <tr>{["Plot","Dimensions","Area (sqft)","Status","Action"].map((h) => (
+                        <th key={h} className="text-left px-4 py-3 text-xs text-charcoal/60 font-medium">{h}</th>
+                      ))}</tr>
+                    </thead>
+                    <tbody>
+                      {plots.map((p) => (
+                        <tr key={p.id} className="border-b border-gold/10 hover:bg-gold/5">
+                          <td className="px-4 py-3 font-medium">{p.plot_number}</td>
+                          <td className="px-4 py-3 text-xs">{p.dimensions ?? "—"}</td>
+                          <td className="px-4 py-3 text-xs">{p.area_sqft ?? "—"}</td>
+                          <td className="px-4 py-3">
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${p.status === "available" ? "bg-green-100 text-green-700" : p.status === "reserved" ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"}`}>{p.status}</span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <select value={p.status} onChange={(e) => updatePlotStatus(p.id, e.target.value as Plot["status"])}
+                              className="text-xs border border-gold/20 rounded px-2 py-1 focus:outline-none focus:border-gold">
+                              <option value="available">Available</option>
+                              <option value="reserved">Reserved</option>
+                              <option value="sold">Sold</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))}
+                      {!plots.length && <tr><td colSpan={5} className="text-center py-8 text-charcoal/40">No plots found</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="md:hidden divide-y divide-gold/10">
+                  {!plots.length && <p className="text-center py-8 text-charcoal/40 text-sm">No plots found</p>}
                   {plots.map((p) => (
-                    <tr key={p.id} className="border-b border-gold/10 hover:bg-gold/5">
-                      <td className="px-4 py-3 font-medium">{p.plot_number}</td>
-                      <td className="px-4 py-3 text-xs">{p.dimensions ?? "—"}</td>
-                      <td className="px-4 py-3 text-xs">{p.area_sqft ?? "—"}</td>
-                      <td className="px-4 py-3">
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${
-                          p.status === "available" ? "bg-green-100 text-green-700" :
-                          p.status === "reserved" ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"
-                        }`}>{p.status}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <select
-                          value={p.status}
-                          onChange={(e) => updatePlotStatus(p.id, e.target.value as Plot["status"])}
-                          className="text-xs border border-gold/20 rounded px-2 py-1 focus:outline-none focus:border-gold"
-                        >
-                          <option value="available">Available</option>
-                          <option value="reserved">Reserved</option>
-                          <option value="sold">Sold</option>
-                        </select>
-                      </td>
-                    </tr>
+                    <div key={p.id} className="p-4 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="font-medium text-sm text-charcoal">{p.plot_number}</p>
+                        <p className="text-xs text-charcoal/50">{p.dimensions ?? "—"} · {p.area_sqft ? `${p.area_sqft} sqft` : "—"}</p>
+                        <span className={`text-xs px-2 py-0.5 rounded-full mt-1 inline-block ${p.status === "available" ? "bg-green-100 text-green-700" : p.status === "reserved" ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"}`}>{p.status}</span>
+                      </div>
+                      <select value={p.status} onChange={(e) => updatePlotStatus(p.id, e.target.value as Plot["status"])}
+                        className="text-xs border border-gold/20 rounded px-2 py-1.5 focus:outline-none focus:border-gold shrink-0">
+                        <option value="available">Available</option>
+                        <option value="reserved">Reserved</option>
+                        <option value="sold">Sold</option>
+                      </select>
+                    </div>
                   ))}
-                  {!plots.length && <tr><td colSpan={5} className="text-center py-8 text-charcoal/40">No plots found</td></tr>}
-                </tbody>
-              </table>
+                </div>
+              </>
             )}
 
+            {/* GALLERY */}
             {tab === "gallery" && (
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 {/* Type toggle */}
                 <div className="flex gap-2 mb-4">
                   {["photo", "video"].map((t) => (
-                    <button
-                      key={t}
-                      onClick={() => setUploadType(t)}
+                    <button key={t} onClick={() => setUploadType(t)}
                       className={`px-4 py-1.5 rounded-full text-xs font-medium capitalize border transition-colors ${
                         uploadType === t ? "bg-burgundy text-ivory border-burgundy" : "border-gold/30 text-charcoal/60 hover:border-burgundy/50"
-                      }`}
-                    >
+                      }`}>
                       {t === "photo" ? "📷 Photo" : "🎥 Video"}
                     </button>
                   ))}
@@ -342,51 +370,35 @@ export default function AdminDashboard() {
 
                 {/* Upload area */}
                 <div
-                  className="border-2 border-dashed border-gold/30 rounded-xl p-8 text-center mb-6 hover:border-gold/60 transition-colors cursor-pointer"
+                  className="border-2 border-dashed border-gold/30 rounded-xl p-6 text-center mb-4 hover:border-gold/60 transition-colors cursor-pointer"
                   onClick={() => fileInputRef.current?.click()}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files.length) uploadPhoto(e.dataTransfer.files); }}
                 >
-                  <ImagePlus size={32} className="mx-auto text-gold/50 mb-2" />
+                  <ImagePlus size={28} className="mx-auto text-gold/50 mb-2" />
                   <p className="text-sm text-charcoal/60">
-                    Drag & drop {uploadType === "video" ? "videos" : "photos"} here or{" "}
-                    <span className="text-burgundy font-medium">click to browse</span>
+                    Tap to upload {uploadType === "video" ? "videos" : "photos"}
                   </p>
                   <p className="text-xs text-charcoal/40 mt-1">
                     {uploadType === "video" ? "MP4, MOV, WEBM · max 50MB" : "JPG, PNG, WEBP · max 10MB"}
                   </p>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept={uploadType === "video" ? "video/*" : "image/*"}
-                    multiple
-                    className="hidden"
-                    onChange={(e) => { if (e.target.files) uploadPhoto(e.target.files); }}
-                  />
+                  <input ref={fileInputRef} type="file" accept={uploadType === "video" ? "video/*" : "image/*"}
+                    multiple className="hidden" onChange={(e) => { if (e.target.files) uploadPhoto(e.target.files); }} />
                 </div>
 
-                {/* Label + category for upload */}
-                <div className="flex gap-3 mb-6">
-                  <input
-                    value={uploadLabel}
-                    onChange={(e) => setUploadLabel(e.target.value)}
+                {/* Label + category + upload — stacked on mobile */}
+                <div className="flex flex-col sm:flex-row gap-2 mb-6">
+                  <input value={uploadLabel} onChange={(e) => setUploadLabel(e.target.value)}
                     placeholder={`${uploadType === "video" ? "Video" : "Photo"} label (optional)`}
-                    className="flex-1 border border-gold/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gold"
-                  />
-                  <select
-                    value={uploadCat}
-                    onChange={(e) => setUploadCat(e.target.value)}
-                    className="border border-gold/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gold"
-                  >
+                    className="flex-1 border border-gold/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gold" />
+                  <select value={uploadCat} onChange={(e) => setUploadCat(e.target.value)}
+                    className="border border-gold/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gold">
                     {["general","overview","entrance","surroundings","infrastructure","location"].map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploading}
-                    className="flex items-center gap-2 bg-burgundy text-ivory px-4 py-2 rounded-lg text-sm font-medium hover:bg-burgundy-dark transition-colors disabled:opacity-60"
-                  >
+                  <button onClick={() => fileInputRef.current?.click()} disabled={uploading}
+                    className="flex items-center justify-center gap-2 bg-burgundy text-ivory px-4 py-2 rounded-lg text-sm font-medium hover:bg-burgundy-dark transition-colors disabled:opacity-60">
                     <Upload size={14} /> {uploading ? "Uploading..." : "Upload"}
                   </button>
                 </div>
@@ -395,22 +407,20 @@ export default function AdminDashboard() {
                 {gallery.length === 0 ? (
                   <p className="text-center text-charcoal/40 py-8">No media uploaded yet</p>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                     {gallery.map((item) => (
                       <div key={item.id} className="relative group rounded-xl overflow-hidden border border-gold/15">
                         {item.type === "video" ? (
                           <video src={item.url} className="w-full aspect-video object-cover" muted preload="metadata" />
                         ) : (
-                          <img src={item.url} alt={item.label} className="w-full h-40 object-cover" />
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={item.url} alt={item.label} className="w-full h-32 sm:h-40 object-cover" />
                         )}
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-200 flex items-center justify-center">
-                          <button
-                            onClick={() => deletePhoto(item.id)}
-                            className="opacity-0 group-hover:opacity-100 bg-red-600 text-white p-2 rounded-full transition-opacity"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
+                        {/* Delete — always visible on mobile, hover on desktop */}
+                        <button onClick={() => deletePhoto(item.id)}
+                          className="absolute top-2 right-2 bg-red-600 text-white p-1.5 rounded-full opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shadow">
+                          <Trash2 size={13} />
+                        </button>
                         <div className="p-2 bg-white">
                           <p className="text-xs font-medium text-charcoal truncate">{item.label || "—"}</p>
                           <p className="text-xs text-charcoal/40">{item.type} · {item.cat}</p>
