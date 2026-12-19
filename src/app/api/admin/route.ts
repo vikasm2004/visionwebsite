@@ -7,15 +7,17 @@ function getToken(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   const token = getToken(req);
-  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const { data: { user }, error: authErr } = await db.auth.getUser(token);
-  if (authErr || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
   const resource = new URL(req.url).searchParams.get("resource");
   const tableMap: Record<string, string> = { enquiries: "enquiries", bookings: "booking_requests", plots: "plots" };
   const table = resource ? tableMap[resource] : null;
   if (!table) return NextResponse.json({ error: "Unknown resource" }, { status: 400 });
+
+  // plots are public — no auth needed
+  if (resource !== "plots") {
+    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const { data: { user }, error: authErr } = await db.auth.getUser(token);
+    if (authErr || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const query = db.from(table).select("*");
   const { data, error } = await (resource === "plots"

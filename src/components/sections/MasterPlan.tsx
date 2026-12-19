@@ -7,14 +7,7 @@ import Link from "next/link";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// 22 plots arranged in a simple grid layout matching brochure concept
-const PLOTS = Array.from({ length: 22 }, (_, i) => ({
-  id: i + 1,
-  number: `Plot ${i + 1}`,
-  status: "available" as const,
-  dimensions: "To be confirmed",
-  area: "To be confirmed",
-}));
+type Plot = { id: string; plot_number: string; status: "available" | "reserved" | "sold"; dimensions?: string; area_sqft?: number };
 
 const STATUS_COLORS = {
   available: "#287A42",
@@ -24,20 +17,14 @@ const STATUS_COLORS = {
 
 export default function MasterPlan() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<(typeof PLOTS)[0] | null>(null);
+  const [selected, setSelected] = useState<Plot | null>(null);
+  const [plots, setPlots] = useState<Plot[]>([]);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".mp-anim",
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1, y: 0, duration: 0.7, stagger: 0.1, ease: "power3.out",
-          scrollTrigger: { trigger: sectionRef.current, start: "top 70%" },
-        }
-      );
-    }, sectionRef);
-    return () => ctx.revert();
+    fetch("/api/admin?resource=plots", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => { if (Array.isArray(data)) setPlots(data); })
+      .catch(() => {});
   }, []);
 
   return (
@@ -72,20 +59,23 @@ export default function MasterPlan() {
           </div>
           <div className="border-2 border-gold/30 rounded-xl p-6 bg-white shadow-sm">
             <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2">
-              {PLOTS.map((plot) => (
+              {plots.map((plot) => (
                 <button
                   key={plot.id}
                   onClick={() => setSelected(plot)}
                   className="aspect-square rounded border-2 flex flex-col items-center justify-center text-white text-xs font-semibold transition-all hover:scale-105 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gold"
                   style={{
-                    backgroundColor: STATUS_COLORS[plot.status],
+                    backgroundColor: STATUS_COLORS[plot.status] ?? STATUS_COLORS.available,
                     borderColor: selected?.id === plot.id ? "#D4AF37" : "transparent",
                   }}
-                  aria-label={`${plot.number} - ${plot.status}`}
+                  aria-label={`${plot.plot_number} - ${plot.status}`}
                 >
                   <span className="text-[10px] opacity-70">P</span>
-                  <span>{plot.id}</span>
+                  <span>{plot.plot_number.replace("Plot ", "")}</span>
                 </button>
+              ))}
+              {plots.length === 0 && Array.from({ length: 22 }, (_, i) => (
+                <div key={i} className="aspect-square rounded bg-charcoal/10 animate-pulse" />
               ))}
             </div>
             <div className="mt-4 text-center">
@@ -115,7 +105,7 @@ export default function MasterPlan() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-playfair text-xl text-burgundy">{selected.number}</h3>
+              <h3 className="font-playfair text-xl text-burgundy">{selected.plot_number}</h3>
               <button onClick={() => setSelected(null)} className="text-charcoal/40 hover:text-charcoal">
                 <X size={18} />
               </button>
@@ -129,15 +119,15 @@ export default function MasterPlan() {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-charcoal/60">Dimensions</span>
-                <span className="text-charcoal/80">{selected.dimensions}</span>
+                <span className="text-charcoal/80">{selected.dimensions ?? "To be confirmed"}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-charcoal/60">Area</span>
-                <span className="text-charcoal/80">{selected.area}</span>
+                <span className="text-charcoal/80">{selected.area_sqft ? `${selected.area_sqft} sqft` : "To be confirmed"}</span>
               </div>
             </div>
             <Link
-              href={`/contact?plot=${encodeURIComponent(selected.number)}`}
+              href={`/contact?plot=${encodeURIComponent(selected.plot_number)}`}
               className="block w-full bg-burgundy text-ivory text-center py-3 rounded-lg text-sm font-semibold hover:bg-burgundy-dark transition-colors"
             >
               Enquire About This Plot
