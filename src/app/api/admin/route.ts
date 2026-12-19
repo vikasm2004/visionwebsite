@@ -17,11 +17,14 @@ export async function GET(req: NextRequest) {
   const table = resource ? tableMap[resource] : null;
   if (!table) return NextResponse.json({ error: "Unknown resource" }, { status: 400 });
 
-  const { data, error } = await db.from(table).select("*").order(
-    resource === "plots" ? "plot_number" : "created_at",
-    { ascending: resource === "plots" }
-  );
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  const query = db.from(table).select("*");
+  const { data, error } = await (resource === "plots"
+    ? query.order("plot_number", { ascending: true })
+    : query.order("created_at", { ascending: false }));
+  if (error) {
+    console.error(`[admin GET] ${resource}:`, error.message);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
   return NextResponse.json(data);
 }
 
