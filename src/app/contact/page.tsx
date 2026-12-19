@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 };
 
 const contacts = [
-  { name: "R. Manjunath", phone: "+91 81472 98603", tel: "+918147298603" },
-  { name: "B.C.M. Swamy", phone: "+91 81472 98603", tel: "+918147298603" },
+  { name: "R. Manjunath", phone: "+91 81472 98603", tel: "+919916615166" },
+  { name: "B.C.M. Swamy", phone: "+91 81472 98603", tel: "+917760670504" },
   { name: "Vinay M", phone: "+91 81472 98603", tel: "+918147298603" },
-  { name: "Office", phone: "+91 81472 98603", tel: "+918147298603" },
+  { name: "Office", phone: "+91 81472 98603", tel: "+918212332851" },
 ];
 
 export default function ContactPage() {
