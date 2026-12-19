@@ -31,7 +31,7 @@ export default function AboutSection() {
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2 h-56 rounded-lg overflow-hidden">
                 <div className="w-full h-full bg-cover bg-center transition-transform duration-700 hover:scale-105"
-                  style={{ backgroundImage: "url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80')" }} />
+                  style={{ backgroundImage: "url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80')" }} />
               </div>
               <div className="h-40 rounded-lg overflow-hidden">
                 <div className="w-full h-full bg-cover bg-center transition-transform duration-700 hover:scale-105"
