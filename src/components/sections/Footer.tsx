@@ -20,7 +20,7 @@ export default function Footer() {
   return (
     <footer className="bg-burgundy-dark text-ivory">
       {/* Gold separator */}
-      <div className="h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
+      <div className="h-px bg-linear-to-r from-transparent via-gold to-transparent" />
 
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10">
@@ -83,17 +83,17 @@ export default function Footer() {
                 <MapPin size={12} className="text-gold mt-0.5 shrink-0" />
                 <span>#22/21, Opp. Sara Farm, Shakthi Ganapathi Temple Road, Kanakadasanagar, Mysuru – 570022</span>
               </div>
-              <a href="tel:+918147298603" className="flex items-center gap-2 hover:text-gold transition-colors">
-                <Phone size={12} className="text-gold" /> R. Manjunath: +91 81472 98603
+              <a href="tel:+919916615166" className="flex items-center gap-2 hover:text-gold transition-colors">
+                <Phone size={12} className="text-gold" /> R. Manjunath: +91 99166 15166
               </a>
-              <a href="tel:+918147298603" className="flex items-center gap-2 hover:text-gold transition-colors">
-                <Phone size={12} className="text-gold" /> B.C.M. Swamy: +91 81472 98603
+              <a href="tel:+917760670504" className="flex items-center gap-2 hover:text-gold transition-colors">
+                <Phone size={12} className="text-gold" /> B.C.M. Swamy: +91 77606 70504
               </a>
               <a href="tel:+918147298603" className="flex items-center gap-2 hover:text-gold transition-colors">
                 <Phone size={12} className="text-gold" /> Vinay M: +91 81472 98603
               </a>
-              <a href="tel:+918147298603" className="flex items-center gap-2 hover:text-gold transition-colors">
-                <Phone size={12} className="text-gold" /> Office: +91 81472 98603
+              <a href="tel:+918212332851" className="flex items-center gap-2 hover:text-gold transition-colors">
+                <Phone size={12} className="text-gold" /> Office: +9182123 32851
               </a>
               <a href="mailto:rmanjunath333@gmail.com" className="flex items-center gap-2 hover:text-gold transition-colors">
                 <Mail size={12} className="text-gold" /> rmanjunath333@gmail.com
