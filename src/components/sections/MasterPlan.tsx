@@ -7,24 +7,46 @@ import Link from "next/link";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Plot = { id: string; plot_number: string; status: "available" | "reserved" | "sold"; dimensions?: string; area_sqft?: number };
+type PlotStatus = "available" | "reserved" | "sold";
+type Plot = { id: string; plot_number: string; status: PlotStatus };
 
-const STATUS_COLORS = {
+const STATUS_COLORS: Record<PlotStatus, string> = {
   available: "#287A42",
   reserved: "#D4AF37",
   sold: "#650D21",
 };
 
+// Fallback — all available until DB loads
+const FALLBACK: Plot[] = Array.from({ length: 22 }, (_, i) => ({
+  id: String(i + 1),
+  plot_number: `Plot ${i + 1}`,
+  status: "available",
+}));
+
 export default function MasterPlan() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<Plot | null>(null);
-  const [plots, setPlots] = useState<Plot[]>([]);
+  const [plots, setPlots] = useState<Plot[]>(FALLBACK);
 
   useEffect(() => {
     fetch("/api/admin?resource=plots", { cache: "no-store" })
       .then((r) => r.json())
-      .then((data) => { if (Array.isArray(data)) setPlots(data); })
+      .then((data) => { if (Array.isArray(data) && data.length) setPlots(data); })
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".mp-anim",
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1, y: 0, duration: 0.7, stagger: 0.1, ease: "power3.out",
+          scrollTrigger: { trigger: sectionRef.current, start: "top 70%" },
+        }
+      );
+    }, sectionRef);
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -32,12 +54,10 @@ export default function MasterPlan() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-12">
           <p className="mp-anim opacity-0 text-gold text-xs tracking-[0.4em] uppercase mb-3">Interactive</p>
-          <h2 className="mp-anim opacity-0 font-playfair text-4xl md:text-5xl text-burgundy mb-4">
-            Master Plan
-          </h2>
+          <h2 className="mp-anim opacity-0 font-playfair text-4xl md:text-5xl text-burgundy mb-4">Master Plan</h2>
           <div className="mp-anim opacity-0 w-12 h-0.5 bg-gold mx-auto mb-4" />
           <p className="mp-anim opacity-0 text-charcoal/60 max-w-xl mx-auto text-sm">
-            Click on any plot to view details and enquire. Plot dimensions and availability will be updated by the administrator.
+            Click on any plot to view its availability status and enquire.
           </p>
         </div>
 
@@ -53,7 +73,6 @@ export default function MasterPlan() {
 
         {/* Plot grid */}
         <div className="mp-anim opacity-0 relative">
-          {/* Road labels */}
           <div className="mb-2 text-center">
             <span className="text-xs text-charcoal/40 tracking-widest uppercase">12 Metre Main Road</span>
           </div>
@@ -74,9 +93,6 @@ export default function MasterPlan() {
                   <span>{plot.plot_number.replace("Plot ", "")}</span>
                 </button>
               ))}
-              {plots.length === 0 && Array.from({ length: 22 }, (_, i) => (
-                <div key={i} className="aspect-square rounded bg-charcoal/10 animate-pulse" />
-              ))}
             </div>
             <div className="mt-4 text-center">
               <span className="text-xs text-charcoal/40 tracking-widest uppercase">9 Metre Internal Roads</span>
@@ -84,7 +100,6 @@ export default function MasterPlan() {
           </div>
         </div>
 
-        {/* Note */}
         <p className="mp-anim opacity-0 text-center text-xs text-charcoal/40 mt-4">
           * This is a schematic representation. Refer to the official master plan for exact plot boundaries.
         </p>
@@ -96,42 +111,36 @@ export default function MasterPlan() {
         </div>
       </div>
 
-      {/* Plot detail panel */}
+      {/* Plot detail panel — status only */}
       {selected && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/50"
           onClick={() => setSelected(null)}>
-          <div
-            className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-playfair text-xl text-burgundy">{selected.plot_number}</h3>
               <button onClick={() => setSelected(null)} className="text-charcoal/40 hover:text-charcoal">
                 <X size={18} />
               </button>
             </div>
-            <div className="space-y-3 mb-5">
-              <div className="flex justify-between text-sm">
-                <span className="text-charcoal/60">Status</span>
-                <span className="capitalize font-medium" style={{ color: STATUS_COLORS[selected.status] }}>
-                  {selected.status}
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-charcoal/60">Dimensions</span>
-                <span className="text-charcoal/80">{selected.dimensions ?? "To be confirmed"}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-charcoal/60">Area</span>
-                <span className="text-charcoal/80">{selected.area_sqft ? `${selected.area_sqft} sqft` : "To be confirmed"}</span>
-              </div>
+            <div className="flex items-center justify-between py-3 border-y border-gold/15 mb-5">
+              <span className="text-sm text-charcoal/60">Status</span>
+              <span className="capitalize font-semibold text-sm px-3 py-1 rounded-full text-white"
+                style={{ backgroundColor: STATUS_COLORS[selected.status] }}>
+                {selected.status}
+              </span>
             </div>
-            <Link
-              href={`/contact?plot=${encodeURIComponent(selected.plot_number)}`}
-              className="block w-full bg-burgundy text-ivory text-center py-3 rounded-lg text-sm font-semibold hover:bg-burgundy-dark transition-colors"
-            >
-              Enquire About This Plot
-            </Link>
+            {selected.status === "available" ? (
+              <Link
+                href={`/contact?plot=${encodeURIComponent(selected.plot_number)}`}
+                className="block w-full bg-burgundy text-ivory text-center py-3 rounded-lg text-sm font-semibold hover:bg-burgundy-dark transition-colors"
+              >
+                Enquire About This Plot
+              </Link>
+            ) : (
+              <p className="text-center text-sm text-charcoal/50">
+                This plot is {selected.status}. <Link href="/contact" className="text-burgundy underline">Contact us</Link> for other options.
+              </p>
+            )}
           </div>
         </div>
       )}
