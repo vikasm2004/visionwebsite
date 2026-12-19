@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import Image from "next/image";
 import type { Enquiry, BookingRequest, Plot } from "@/types";
 import { LogOut, Download, RefreshCw, Upload, Trash2, ImagePlus } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 type Tab = "enquiries" | "bookings" | "plots" | "gallery";
 type GalleryPhoto = { id: number; url: string; label: string; cat: string; type: string };
@@ -147,8 +149,8 @@ export default function AdminDashboard() {
       <div className="min-h-screen bg-burgundy-dark flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl p-8 w-full max-w-sm shadow-2xl">
           <div className="text-center mb-6">
-            <div className="w-12 h-12 rounded-full border-2 border-gold/60 flex items-center justify-center bg-burgundy-dark mx-auto mb-3">
-              <span className="font-playfair text-gold font-bold">VV</span>
+            <div className="w-16 h-16 rounded-full border-2 border-gold/60 flex items-center justify-center bg-burgundy-dark mx-auto mb-3">
+              <Image src={logo} alt="Vision Ventures" width={44} height={44} className="invert brightness-90 sepia saturate-[3] hue-rotate-[5deg]" />
             </div>
             <h1 className="font-playfair text-2xl text-burgundy">Admin Login</h1>
             <p className="text-charcoal/50 text-xs mt-1">Vision Ventures Dashboard</p>
@@ -177,9 +179,7 @@ export default function AdminDashboard() {
       {/* Header */}
       <div className="bg-burgundy-dark text-ivory px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full border border-gold/60 flex items-center justify-center shrink-0">
-            <span className="font-playfair text-gold text-xs font-bold">VV</span>
-          </div>
+          <Image src={logo} alt="Vision Ventures" width={36} height={36} className="invert brightness-90 sepia saturate-[3] hue-rotate-[5deg]" />
           <span className="font-playfair text-sm">Vision Ventures Admin</span>
         </div>
         <button onClick={logout} className="flex items-center gap-1.5 text-ivory/60 hover:text-ivory text-xs transition-colors">
