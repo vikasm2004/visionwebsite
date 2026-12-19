@@ -20,7 +20,7 @@ export default function FloatingActions() {
       show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
     )}>
       <a
-        href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918147298603"}?text=Hi, I'm interested in Raj Nidhi Layout. Please share details.`}
+        href={`https://wa.me/918147298603?text=Hi, I'm interested in Raj Nidhi Layout. Please share details.`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp"

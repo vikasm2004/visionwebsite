@@ -99,7 +99,7 @@ export default function Footer() {
                 <Mail size={12} className="text-gold" /> rmanjunath333@gmail.com
               </a>
               <a
-                href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918147298603"}`}
+                href="https://wa.me/918147298603?text=Hi, I'm interested in Raj Nidhi Layout. Please share details."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 hover:text-gold transition-colors"
