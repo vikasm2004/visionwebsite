@@ -136,7 +136,7 @@ export default function Navbar() {
             gap: 14, flexShrink: 0,
           }} className="vv-desktop-cta">
             <a
-              href="tel:+919916615166"
+              href="tel:+91918147298603"
               style={{
                 display: "flex", alignItems: "center", gap: 5,
                 color: isHero ? "rgba(250,247,240,0.85)" : "#390915",
@@ -146,7 +146,7 @@ export default function Navbar() {
               }}
             >
               <Phone size={12} strokeWidth={2} />
-              +91 99166 15166
+              +91 81472 98603
             </a>
             <Link
               href="/contact"
@@ -216,8 +216,8 @@ export default function Navbar() {
           ))}
         </ul>
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12, paddingTop: 24 }}>
-          <a href="tel:+919916615166" style={{ display: "flex", alignItems: "center", gap: 8, color: "#390915", fontSize: 14, fontWeight: 500, textDecoration: "none" }}>
-            <Phone size={15} /> +91 99166 15166
+          <a href="tel:+91918147298603" style={{ display: "flex", alignItems: "center", gap: 8, color: "#390915", fontSize: 14, fontWeight: 500, textDecoration: "none" }}>
+            <Phone size={15} /> +91 81472 98603
           </a>
           <Link
             href="/contact"

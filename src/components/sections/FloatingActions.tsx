@@ -20,7 +20,7 @@ export default function FloatingActions() {
       show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
     )}>
       <a
-        href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919916615166"}?text=Hi, I'm interested in Raj Nidhi Layout. Please share details.`}
+        href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91918147298603"}?text=Hi, I'm interested in Raj Nidhi Layout. Please share details.`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp"
@@ -29,7 +29,7 @@ export default function FloatingActions() {
         <MessageCircle size={18} />
       </a>
       <a
-        href="tel:+919916615166"
+        href="tel:+91918147298603"
         aria-label="Call"
         className="w-11 h-11 rounded-full bg-burgundy text-ivory flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
       >
