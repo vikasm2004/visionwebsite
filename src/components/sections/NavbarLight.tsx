@@ -78,7 +78,7 @@ export default function NavbarLight() {
 
           {/* CTA */}
           <div style={{ display: "flex", alignItems: "center", gap: 16, flexShrink: 0 }} className="nl-desktop-cta">
-            <a href="tel:+91918147298603" className="nl-phone">
+            <a href="tel:+918147298603" className="nl-phone">
               <Phone size={13} strokeWidth={2} /> +91 81472 98603
             </a>
             <Link href="/contact" className="nl-cta-btn">Enquire Now</Link>
@@ -106,7 +106,7 @@ export default function NavbarLight() {
           ))}
         </ul>
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12, paddingTop: 24 }}>
-          <a href="tel:+91918147298603" style={{ display: "flex", alignItems: "center", gap: 8, color: "#390915", fontSize: 14, fontWeight: 500, textDecoration: "none" }}>
+          <a href="tel:+918147298603" style={{ display: "flex", alignItems: "center", gap: 8, color: "#390915", fontSize: 14, fontWeight: 500, textDecoration: "none" }}>
             <Phone size={15} /> +91 81472 98603
           </a>
           <Link href="/contact" onClick={close} style={{ backgroundColor: "#D4AF37", color: "#390915", fontSize: 13, fontWeight: 700, textAlign: "center", padding: "13px 0", borderRadius: 4, textDecoration: "none", letterSpacing: "0.08em", textTransform: "uppercase" }}>
