@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { Enquiry, BookingRequest, Plot } from "@/types";
 import { LogOut, Download, RefreshCw, Upload, Trash2, ImagePlus } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { getBrowserClient } from "@/lib/supabase-browser";
 
 type Tab = "enquiries" | "bookings" | "plots" | "gallery";
 type GalleryPhoto = { id: number; url: string; label: string; cat: string; type: string };
@@ -26,25 +27,21 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    import("@supabase/supabase-js").then(({ createClient }) => {
-      const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-      sb.auth.getSession().then(({ data }) => { if (data.session) setSession(data.session); });
-    });
+    const sb = getBrowserClient();
+    sb.auth.getSession().then(({ data }) => { if (data.session) setSession(data.session); });
   }, []);
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError("");
-    const { createClient } = await import("@supabase/supabase-js");
-    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+    const sb = getBrowserClient();
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) { setLoginError(error.message); return; }
     setSession(data.session);
   };
 
   const logout = async () => {
-    const { createClient } = await import("@supabase/supabase-js");
-    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+    const sb = getBrowserClient();
     await sb.auth.signOut();
     setSession(null);
   };
@@ -103,8 +100,7 @@ export default function AdminDashboard() {
       if (file.size > maxMB * 1024 * 1024) { alert(`"${file.name}" exceeds ${maxMB}MB limit.`); return; }
     }
     setUploading(true);
-    const { createClient } = await import("@supabase/supabase-js");
-    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+    const sb = getBrowserClient();
     await sb.auth.setSession(session);
     for (const file of Array.from(files)) {
       const ext = file.name.split(".").pop();
